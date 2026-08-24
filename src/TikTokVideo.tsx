@@ -1,5 +1,6 @@
 import React from "react";
 import { AbsoluteFill, Sequence } from "remotion";
+import { AudioTrack } from "./AudioTrack";
 import { Grain } from "./components/Grain";
 import { Orb } from "./components/Orb";
 import { S1Hook } from "./scenes/S1Hook";
@@ -21,6 +22,7 @@ import { C, FONT } from "./theme";
 export const TikTokVideo: React.FC = () => {
   return (
     <AbsoluteFill style={{ backgroundColor: C.white, fontFamily: FONT }}>
+      <AudioTrack />
       <Sequence durationInFrames={119} style={{ zIndex: 10 }}>
         <S1Hook />
       </Sequence>
