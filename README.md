@@ -1,54 +1,42 @@
-# Remotion video
+# Vidéo TikTok — Skill « Elementor Intégration »
 
-<p align="center">
-  <a href="https://github.com/remotion-dev/logo">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-dark.apng">
-      <img alt="Animated Remotion Logo" src="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-light.gif">
-    </picture>
-  </a>
-</p>
+Vidéo de promotion 1080×1920 (9:16), 30 fps, 30 s, réalisée avec
+[Remotion](https://www.remotion.dev) en TypeScript. Aucun asset externe :
+mockups, logos évocateurs et icônes sont codés en CSS/SVG ; la police Inter
+(variable) est auto-hébergée dans `public/fonts`.
 
-Welcome to your Remotion project!
+## Timeline
 
-## Commands
+| Scène | Timecode | Contenu |
+| --- | --- | --- |
+| S1 Hook | 0 – 3.5 s | Mockup cassé dans un smartphone + « Ton site est parfait… sauf sur mobile. » |
+| S2 Problème | 3.5 – 8 s | 3 pain points en pills qui s'empilent |
+| S3 Solution | 8 – 14 s | Wipe circulaire, titre du skill, flux Figma → Elementor, badge JSON |
+| S4 Démo | 14 – 21 s | 3 devices, morphing broken → fixed déclenché par l'orbe |
+| S5 Preuves | 21 – 26 s | Compteurs + garanties en cascade |
+| S6 CTA | 26 – 30 s | Monogramme, halo, l'orbe se pose dans le point du « i » de « bio » |
 
-**Install Dependencies**
+Une orbe violette traverse toute la vidéo et déclenche les transitions
+(wipes circulaires et zoom-through) ; timeline détaillée dans
+`src/TikTokVideo.tsx`.
 
-```console
-npm i
+## Structure
+
+- `src/theme.ts` — palette, ombres, safe zones TikTok, chargement d'Inter
+- `src/components/` — `AnimatedText`, `Pop`, `GlassCard`, `DeviceFrame`,
+  `SiteMockup` (layouts desktop / broken / fixed + morphing), `Orb`,
+  `WipeIn`, `CheckBadge`, `Marks`, `Background`, `Grain`
+- `src/scenes/S1Hook.tsx` … `S6CTA.tsx` — une scène par fichier
+
+## Commandes
+
+```bash
+npm install
+npm run dev        # Remotion Studio (prévisualisation)
+npm run lint       # ESLint + tsc
+npx remotion render TikTokSkillElementor out/tiktok-skill-elementor.mp4 --codec=h264 --crf=18
 ```
 
-**Start Preview**
-
-```console
-npm run dev
-```
-
-**Render video**
-
-```console
-npx remotion render
-```
-
-**Upgrade Remotion**
-
-```console
-npx remotion upgrade
-```
-
-## Docs
-
-Get started with Remotion by reading the [fundamentals page](https://www.remotion.dev/docs/the-fundamentals).
-
-## Help
-
-We provide help on our [Discord server](https://discord.gg/6VzzNDwUwV).
-
-## Issues
-
-Found an issue with Remotion? [File an issue here](https://github.com/remotion-dev/remotion/issues/new).
-
-## License
-
-Note that for some entities a company license is needed. [Read the terms here](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md).
+Dans un environnement headless où Chromium complet refuse l'ancien mode
+headless, ajouter :
+`--browser-executable=/opt/pw-browsers/chromium_headless_shell-1194/chrome-linux/headless_shell`

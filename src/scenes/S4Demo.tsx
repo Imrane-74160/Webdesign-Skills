@@ -1,0 +1,143 @@
+import React from "react";
+import {
+  AbsoluteFill,
+  interpolate,
+  useCurrentFrame,
+  useVideoConfig,
+} from "remotion";
+import { AnimatedText } from "../components/AnimatedText";
+import { Background } from "../components/Background";
+import { CheckBadge } from "../components/CheckBadge";
+import { DeviceFrame } from "../components/DeviceFrame";
+import { Pop } from "../components/Pop";
+import { SiteMockup } from "../components/SiteMockup";
+import { C } from "../theme";
+import { clamp01, pop } from "../utils";
+
+const TABLET_MORPH = 68;
+const PHONE_MORPH = 124;
+
+// S4 — La démo (14–21 s) : 3 devices, l'orbe répare tablette puis mobile.
+export const S4Demo: React.FC = () => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  const pin = pop(f, 0, fps, 15);
+  const scaleIn = interpolate(pin, [0, 1], [1.12, 1]);
+
+  // Petit rebond de l'appareil au moment où son layout se répare.
+  const pulse = (start: number) => {
+    const q = clamp01((f - start) / 14);
+    return 1 + Math.sin(q * Math.PI) * 0.035;
+  };
+
+  const shadow = (left: number, width: number, start: number) => {
+    const p = clamp01(pop(f, start, fps, 12));
+    return (
+      <div
+        style={{
+          position: "absolute",
+          left,
+          top: 1128,
+          width,
+          height: 34,
+          borderRadius: "50%",
+          background: C.deep,
+          opacity: 0.12 * p,
+          filter: "blur(18px)",
+        }}
+      />
+    );
+  };
+
+  return (
+    <AbsoluteFill style={{ transform: `scale(${scaleIn.toFixed(3)})` }}>
+      <Background />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 270 }}>
+        <AnimatedText
+          text="Une seule page. Trois écrans."
+          start={8}
+          style={{ fontSize: 58, fontWeight: 700, color: C.deep }}
+        />
+      </div>
+
+      <div style={{ position: "absolute", inset: 0, perspective: 1700 }}>
+        {shadow(84, 470, 10)}
+        {shadow(555, 260, 18)}
+        {shadow(850, 170, 26)}
+
+        <Pop
+          start={10}
+          fromY={90}
+          style={{ position: "absolute", left: 64, top: 700 }}
+        >
+          <div style={{ transform: "rotateY(-8deg)" }}>
+            <DeviceFrame kind="desktop" screenW={420} screenH={270}>
+              <SiteMockup w={420} h={270} mode="desktop" />
+            </DeviceFrame>
+          </div>
+        </Pop>
+
+        <Pop
+          start={18}
+          fromY={90}
+          style={{ position: "absolute", left: 545, top: 760 }}
+        >
+          <div
+            style={{
+              transform: `rotateY(-8deg) scale(${pulse(TABLET_MORPH + 12).toFixed(3)})`,
+            }}
+          >
+            <DeviceFrame kind="tablet" screenW={240} screenH={320}>
+              <SiteMockup w={240} h={320} mode="morph" morphStart={TABLET_MORPH} />
+            </DeviceFrame>
+          </div>
+        </Pop>
+
+        <Pop
+          start={26}
+          fromY={90}
+          style={{ position: "absolute", left: 842, top: 775 }}
+        >
+          <div
+            style={{
+              transform: `rotateY(-8deg) scale(${pulse(PHONE_MORPH + 12).toFixed(3)})`,
+            }}
+          >
+            <DeviceFrame kind="phone" screenW={150} screenH={310}>
+              <SiteMockup w={150} h={310} mode="morph" morphStart={PHONE_MORPH} />
+            </DeviceFrame>
+          </div>
+        </Pop>
+
+        <CheckBadge start={TABLET_MORPH + 32} style={{ left: 770, top: 722 }} />
+        <CheckBadge start={PHONE_MORPH + 32} style={{ left: 962, top: 742 }} />
+      </div>
+
+      <div style={{ position: "absolute", left: 60, right: 60, top: 1400 }}>
+        <AnimatedText
+          text="Desktop intact."
+          start={162}
+          style={{
+            fontSize: 66,
+            fontWeight: 800,
+            color: C.deep,
+            letterSpacing: "-0.02em",
+          }}
+        />
+        <AnimatedText
+          text="Mobile & tablette corrigés."
+          start={176}
+          style={{
+            fontSize: 66,
+            fontWeight: 800,
+            color: C.deep,
+            letterSpacing: "-0.02em",
+            marginTop: 10,
+          }}
+          accent={(w) => (w === "corrigés." ? { color: C.violet } : undefined)}
+        />
+      </div>
+    </AbsoluteFill>
+  );
+};

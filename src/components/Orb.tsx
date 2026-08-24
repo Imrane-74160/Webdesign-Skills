@@ -1,0 +1,126 @@
+import React from "react";
+import { interpolate, useCurrentFrame } from "remotion";
+import { C } from "../theme";
+
+// Fil conducteur : l'orbe violette qui traverse toute la vidéo.
+// Keyframes absolues [frame, x, y, scale, opacity] — trajectoire globale.
+const KF: Array<[number, number, number, number, number]> = [
+  [78, -80, 560, 0.7, 0],
+  [92, 170, 600, 1, 1],
+  [106, 240, 1050, 1, 1],
+  [116, 62, 1240, 1, 1], // tap pill 1 (marge gauche, jamais sur le texte)
+  [134, 74, 1010, 1, 1],
+  [154, 62, 1240, 1, 1], // tap pill 2
+  [172, 74, 1010, 1, 1],
+  [192, 62, 1240, 1, 1], // tap pill 3
+  [212, 340, 1000, 1.05, 1],
+  [228, 540, 960, 1.45, 1],
+  [239, 540, 960, 0.5, 1], // impact → wipe S3
+  [246, 540, 880, 1, 1],
+  [264, 540, 310, 1, 1], // au-dessus du titre S3
+  [298, 280, 1028, 0.9, 1],
+  [318, 360, 1032, 0.9, 1],
+  [348, 700, 1032, 0.9, 1], // suit la flèche Figma → Elementor
+  [366, 800, 1046, 0.9, 1],
+  [406, 800, 1056, 0.9, 1],
+  [420, 1010, 860, 0.9, 1],
+  [446, 760, 470, 0.85, 1],
+  [468, 676, 600, 1, 1],
+  [486, 676, 880, 1.15, 1], // survole la tablette → réparation
+  [500, 676, 690, 1, 1],
+  [522, 929, 640, 1, 1],
+  [542, 929, 900, 1.15, 1], // survole le mobile → réparation
+  [558, 929, 700, 1, 1],
+  [578, 540, 470, 0.9, 1],
+  [604, 300, 430, 0.9, 1],
+  [630, 190, 540, 0.95, 1],
+  [638, 56, 570, 1, 1], // taps des 4 preuves (marge gauche)
+  [658, 56, 800, 1, 1],
+  [676, 56, 1030, 1, 1],
+  [696, 56, 1260, 1, 1],
+  [714, 120, 1450, 1, 1],
+  [744, 540, 1490, 1.3, 1],
+  [768, 540, 1150, 1.8, 1],
+  [780, 540, 960, 10, 0.9], // zoom-through vers S6
+  [786, 540, 960, 22, 0],
+  [795, 540, 240, 0.8, 0],
+  [801, 540, 262, 0.8, 1],
+  [812, 690, 860, 0.7, 1],
+  [816, 690, 860, 0.55, 0], // handoff au point du "i" (orbe locale S6)
+  [900, 690, 860, 0.55, 0],
+];
+
+const F = KF.map((k) => k[0]);
+const X = KF.map((k) => k[1]);
+const Y = KF.map((k) => k[2]);
+const S = KF.map((k) => k[3]);
+const O = KF.map((k) => k[4]);
+
+const at = (f: number, values: number[]): number =>
+  interpolate(f, F, values, {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
+const SIZE = 44;
+
+const dot = (
+  x: number,
+  y: number,
+  s: number,
+  o: number,
+  blur: number,
+): React.CSSProperties => ({
+  position: "absolute",
+  left: x - (SIZE / 2) * s,
+  top: y - (SIZE / 2) * s,
+  width: SIZE * s,
+  height: SIZE * s,
+  borderRadius: "50%",
+  background: `radial-gradient(circle at 35% 30%, ${C.lav3}, ${C.violet} 62%, #7C3AED 100%)`,
+  opacity: o,
+  filter: blur > 0 ? `blur(${blur}px)` : undefined,
+});
+
+export const Orb: React.FC = () => {
+  const frame = useCurrentFrame();
+  const pos = (f: number) => ({
+    x: at(f, X) + Math.sin(f * 0.21) * 5,
+    y: at(f, Y) + Math.cos(f * 0.17) * 5,
+    s: at(f, S),
+    o: at(f, O),
+  });
+  const p = pos(frame);
+  if (p.o <= 0.001) {
+    return null;
+  }
+  return (
+    <>
+      {/* Traînée de particules : positions des frames précédentes. */}
+      {[3, 2, 1].map((i) => {
+        const g = pos(frame - i * 1.8);
+        return (
+          <div
+            key={i}
+            style={dot(g.x, g.y, g.s * (1 - i * 0.14), p.o * 0.16, 3)}
+          />
+        );
+      })}
+      {/* Halo diffus. */}
+      <div
+        style={{
+          ...dot(p.x, p.y, p.s * 2.6, p.o * 0.28, 18),
+          background: C.violet,
+        }}
+      />
+      {/* Coeur de l'orbe. */}
+      <div
+        style={{
+          ...dot(p.x, p.y, p.s, p.o, 0),
+          boxShadow:
+            "0 0 34px rgba(139, 92, 246, 0.8), 0 0 90px rgba(139, 92, 246, 0.35)",
+        }}
+      />
+    </>
+  );
+};
