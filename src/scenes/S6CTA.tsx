@@ -2,99 +2,128 @@ import React from "react";
 import {
   AbsoluteFill,
   interpolate,
-  interpolateColors,
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
 import { AnimatedText } from "../components/AnimatedText";
-import { Background } from "../components/Background";
 import { ElementorMark } from "../components/Marks";
 import { Pop } from "../components/Pop";
-import { C, SHADOW } from "../theme";
+import { C } from "../theme";
 import { clamp01, pop } from "../utils";
 
-// S6 — CTA (26–30 s) : monogramme, halo pulsant, l'orbe se pose dans le point du i.
+// S6 — CTA (26–30 s) : flood violet façon référence, pills blanches
+// inversées, l'orbe vient se poser dans le point du "i" de "bio".
 export const S6CTA: React.FC = () => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
 
   const pin = pop(f, 0, fps, 15);
-  const scaleIn = interpolate(pin, [0, 1], [1.16, 1]);
+  const scaleIn = interpolate(pin, [0, 1], [1.12, 1]);
 
-  // Trajet de l'orbe locale vers le point du "i" de "bio".
-  const q = pop(f, 40, fps, 13);
-  const dotVisible = f >= 40;
-  const landRing = interpolate(f, [54, 74], [0, 1], {
+  // Orbe locale → point du "i" (relais de l'orbe globale à ~f40).
+  const q = pop(f, 42, fps, 13);
+  const dotVisible = f >= 42;
+  const landRing = interpolate(f, [58, 78], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const pillBounce = 1 + Math.sin(clamp01((f - 54) / 12) * Math.PI) * 0.04;
+  const pillBounce = 1 + Math.sin(clamp01((f - 58) / 12) * Math.PI) * 0.04;
 
-  const haloScale = 1 + 0.05 * Math.sin(f / 8);
+  const haloScale = 1 + 0.06 * Math.sin(f / 9);
 
   return (
-    <AbsoluteFill style={{ transform: `scale(${scaleIn.toFixed(3)})` }}>
-      <Background />
-
-      {/* Halo violet doux qui pulse derrière le monogramme. */}
+    <AbsoluteFill
+      style={{
+        transform: `scale(${scaleIn.toFixed(3)})`,
+        background: `linear-gradient(180deg, ${C.soft} 0%, ${C.violet} 52%, #6D28D9 100%)`,
+      }}
+    >
+      {/* Lueur blanche douce derrière le bloc central. */}
       <div
         style={{
           position: "absolute",
-          left: 540 - 340,
-          top: 690 - 340,
-          width: 680,
-          height: 680,
+          left: 540 - 420,
+          top: 900 - 420,
+          width: 840,
+          height: 840,
           borderRadius: "50%",
-          background: `radial-gradient(circle, rgba(139, 92, 246, 0.22), rgba(139, 92, 246, 0) 68%)`,
+          background:
+            "radial-gradient(circle, rgba(255,255,255,0.22), rgba(255,255,255,0) 66%)",
           transform: `scale(${haloScale.toFixed(3)})`,
         }}
       />
+      {/* Poussières lumineuses dérivant lentement. */}
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => {
+        const px = 140 + ((i * 167) % 800);
+        const py = 300 + ((i * 293) % 1100) + Math.sin(f / 30 + i * 1.7) * 24;
+        const s = 5 + (i % 3) * 3;
+        return (
+          <div
+            key={i}
+            style={{
+              position: "absolute",
+              left: px,
+              top: py,
+              width: s,
+              height: s,
+              borderRadius: "50%",
+              background: C.white,
+              opacity: 0.22 + 0.12 * Math.sin(f / 17 + i * 2.4),
+            }}
+          />
+        );
+      })}
 
+      {/* Pill blanche principale : marque + nom du skill. */}
       <Pop
-        start={6}
-        fromY={50}
-        style={{ position: "absolute", left: 540 - 115, top: 575 }}
+        start={8}
+        fromY={60}
+        fromScale={0.82}
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          top: 640,
+          display: "flex",
+          justifyContent: "center",
+        }}
       >
         <div
           style={{
-            width: 230,
-            height: 230,
-            borderRadius: 56,
-            background: `linear-gradient(165deg, ${C.wash}, ${C.lav2})`,
-            border: `2px solid ${C.lav2}`,
-            boxShadow: SHADOW.card,
             display: "flex",
             alignItems: "center",
-            justifyContent: "center",
+            gap: 30,
+            background: C.white,
+            borderRadius: 52,
+            padding: "38px 58px",
+            boxShadow: "0 40px 100px rgba(46, 16, 101, 0.35)",
           }}
         >
-          <ElementorMark size={128} />
+          <ElementorMark size={92} />
+          <div
+            style={{
+              fontSize: 64,
+              fontWeight: 800,
+              color: C.deep,
+              letterSpacing: "-0.03em",
+              whiteSpace: "pre",
+            }}
+          >
+            Elementor Intégration
+          </div>
         </div>
       </Pop>
 
-      <div style={{ position: "absolute", left: 40, right: 40, top: 878 }}>
-        <AnimatedText
-          text="Elementor Intégration"
-          start={16}
-          style={{
-            fontSize: 78,
-            fontWeight: 800,
-            color: C.deep,
-            letterSpacing: "-0.03em",
-          }}
-        />
+      <div style={{ position: "absolute", left: 40, right: 40, top: 1010 }}>
         <AnimatedText
           text="Disponible maintenant"
-          start={26}
-          style={{
-            fontSize: 58,
-            fontWeight: 600,
-            color: C.violet,
-            marginTop: 26,
-          }}
+          start={24}
+          tilt
+          style={{ fontSize: 60, fontWeight: 700, color: C.white }}
         />
       </div>
 
+      {/* CTA inversé : pill blanche, texte violet, l'orbe = point du i. */}
       <Pop
         start={34}
         fromY={46}
@@ -102,7 +131,7 @@ export const S6CTA: React.FC = () => {
           position: "absolute",
           left: 0,
           right: 0,
-          top: 1155,
+          top: 1150,
           display: "flex",
           justifyContent: "center",
         }}
@@ -110,13 +139,13 @@ export const S6CTA: React.FC = () => {
         <div
           style={{
             borderRadius: 999,
-            background: C.violet,
-            color: C.white,
+            background: C.white,
+            color: C.deep,
             fontSize: 64,
             fontWeight: 800,
             letterSpacing: "-0.01em",
             padding: "34px 72px",
-            boxShadow: SHADOW.cta,
+            boxShadow: "0 30px 80px rgba(46, 16, 101, 0.4)",
             transform: `scale(${pillBounce.toFixed(3)})`,
             whiteSpace: "pre",
           }}
@@ -135,17 +164,16 @@ export const S6CTA: React.FC = () => {
                     height: 13,
                     marginLeft: -6.5,
                     borderRadius: "50%",
-                    background: interpolateColors(
-                      clamp01(q),
-                      [0, 0.7, 1],
-                      [C.violet, C.violet, C.white],
-                    ),
-                    transform: `translate(${((1 - q) * 36).toFixed(1)}px, ${(
-                      (1 - q) * -320
-                    ).toFixed(1)}px) scale(${(1 + (1 - q) * 3.6).toFixed(2)})`,
-                    boxShadow: `0 0 ${(28 * (1 - clamp01(q)) + 4).toFixed(
+                    background: `radial-gradient(circle at 35% 30%, ${C.lav3}, ${C.violet} 62%, #7C3AED 100%)`,
+                    transform: `translate(${((1 - q) * 30).toFixed(1)}px, ${(
+                      (1 - q) * -90
+                    ).toFixed(1)}px) scale(${(1 + (1 - q) * 3.4).toFixed(2)})`,
+                    boxShadow: `0 0 ${(26 * (1 - clamp01(q)) + 3).toFixed(
                       0,
-                    )}px rgba(139, 92, 246, ${(0.85 * (1 - clamp01(q))).toFixed(2)})`,
+                    )}px rgba(139, 92, 246, ${(
+                      0.9 *
+                      (1 - clamp01(q) * 0.55)
+                    ).toFixed(2)})`,
                   }}
                 />
                 <div
@@ -157,7 +185,7 @@ export const S6CTA: React.FC = () => {
                     height: 13,
                     marginLeft: -6.5,
                     borderRadius: "50%",
-                    border: `3px solid ${C.white}`,
+                    border: `3px solid ${C.violet}`,
                     opacity: (1 - landRing) * 0.7 * (landRing > 0 ? 1 : 0),
                     transform: `translateY(-6px) scale(${1 + landRing * 3})`,
                   }}

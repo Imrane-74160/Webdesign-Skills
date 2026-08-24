@@ -1,6 +1,7 @@
 import React from "react";
 import {
   AbsoluteFill,
+  Easing,
   interpolate,
   useCurrentFrame,
   useVideoConfig,
@@ -25,10 +26,27 @@ export const S4Demo: React.FC = () => {
   const pin = pop(f, 0, fps, 15);
   const scaleIn = interpolate(pin, [0, 1], [1.12, 1]);
 
+  // Whip-pan de sortie vers la gauche, synchronisé avec l'arrivée de S5
+  // (630–646 abs = 210–226 local) pour lire comme un seul pan caméra.
+  const wp = interpolate(f, [210, 226], [0, 1], {
+    easing: Easing.inOut(Easing.cubic),
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
   // Petit rebond de l'appareil au moment où son layout se répare.
   const pulse = (start: number) => {
     const q = clamp01((f - start) / 14);
     return 1 + Math.sin(q * Math.PI) * 0.035;
+  };
+
+  // Flottement idle propre à chaque device (phases décalées).
+  const float = (phase: number) => Math.sin(f / 23 + phase) * 7;
+
+  // Flash de lueur derrière l'écran quand le morphing se termine.
+  const fixGlow = (morphStart: number) => {
+    const q = clamp01((f - (morphStart + 10)) / 22);
+    return Math.sin(q * Math.PI) * 0.5;
   };
 
   const shadow = (left: number, width: number, start: number) => {
@@ -51,7 +69,14 @@ export const S4Demo: React.FC = () => {
   };
 
   return (
-    <AbsoluteFill style={{ transform: `scale(${scaleIn.toFixed(3)})` }}>
+    <AbsoluteFill
+      style={{
+        transform: `translateX(${(-wp * 1400).toFixed(1)}px) scale(${scaleIn.toFixed(
+          3,
+        )}) scaleX(${(1 + wp * 0.15).toFixed(3)})`,
+        filter: wp > 0 ? `blur(${(wp * 16).toFixed(1)}px)` : undefined,
+      }}
+    >
       <Background />
       <div style={{ position: "absolute", left: 0, right: 0, top: 270 }}>
         <AnimatedText
@@ -71,13 +96,31 @@ export const S4Demo: React.FC = () => {
           fromY={90}
           style={{ position: "absolute", left: 64, top: 700 }}
         >
-          <div style={{ transform: "rotateY(-8deg)" }}>
+          <div
+            style={{
+              transform: `translateY(${float(0).toFixed(1)}px) rotateY(-8deg)`,
+            }}
+          >
             <DeviceFrame kind="desktop" screenW={420} screenH={270}>
               <SiteMockup w={420} h={270} mode="desktop" />
             </DeviceFrame>
           </div>
         </Pop>
 
+        <div
+          style={{
+            position: "absolute",
+            left: 505,
+            top: 720,
+            width: 350,
+            height: 440,
+            borderRadius: 60,
+            background: `radial-gradient(ellipse, rgba(139, 92, 246, ${fixGlow(
+              TABLET_MORPH,
+            ).toFixed(3)}), rgba(139, 92, 246, 0) 70%)`,
+            filter: "blur(24px)",
+          }}
+        />
         <Pop
           start={18}
           fromY={90}
@@ -85,7 +128,9 @@ export const S4Demo: React.FC = () => {
         >
           <div
             style={{
-              transform: `rotateY(-8deg) scale(${pulse(TABLET_MORPH + 12).toFixed(3)})`,
+              transform: `translateY(${float(2.1).toFixed(1)}px) rotateY(-8deg) scale(${pulse(
+                TABLET_MORPH + 12,
+              ).toFixed(3)})`,
             }}
           >
             <DeviceFrame kind="tablet" screenW={240} screenH={320}>
@@ -94,6 +139,20 @@ export const S4Demo: React.FC = () => {
           </div>
         </Pop>
 
+        <div
+          style={{
+            position: "absolute",
+            left: 812,
+            top: 745,
+            width: 240,
+            height: 400,
+            borderRadius: 60,
+            background: `radial-gradient(ellipse, rgba(139, 92, 246, ${fixGlow(
+              PHONE_MORPH,
+            ).toFixed(3)}), rgba(139, 92, 246, 0) 70%)`,
+            filter: "blur(24px)",
+          }}
+        />
         <Pop
           start={26}
           fromY={90}
@@ -101,7 +160,9 @@ export const S4Demo: React.FC = () => {
         >
           <div
             style={{
-              transform: `rotateY(-8deg) scale(${pulse(PHONE_MORPH + 12).toFixed(3)})`,
+              transform: `translateY(${float(4.4).toFixed(1)}px) rotateY(-8deg) scale(${pulse(
+                PHONE_MORPH + 12,
+              ).toFixed(3)})`,
             }}
           >
             <DeviceFrame kind="phone" screenW={150} screenH={310}>
@@ -128,6 +189,7 @@ export const S4Demo: React.FC = () => {
         <AnimatedText
           text="Mobile & tablette corrigés."
           start={176}
+          tilt
           style={{
             fontSize: 66,
             fontWeight: 800,

@@ -83,16 +83,25 @@ export const S3Solution: React.FC = () => {
       >
         <Background />
         <div style={{ position: "absolute", left: 40, right: 40, top: 320 }}>
-          <AnimatedText text="ELEMENTOR" mode="letter" start={8} style={titleStyle} />
+          <AnimatedText
+            text="ELEMENTOR"
+            mode="letter"
+            start={4}
+            stagger={1}
+            tilt
+            style={titleStyle}
+          />
           <AnimatedText
             text="INTÉGRATION"
             mode="letter"
-            start={18}
+            start={13}
+            stagger={1}
+            tilt
             style={titleStyle}
           />
           <AnimatedText
             text="Pixel-perfect & responsive — par IA"
-            start={42}
+            start={38}
             style={{
               fontSize: 54,
               fontWeight: 600,
@@ -103,7 +112,7 @@ export const S3Solution: React.FC = () => {
             accent={(w) => (w === "IA" ? { color: C.violet } : undefined)}
           />
         </div>
-        <Pop start={62} style={{ position: "absolute", left: 100, top: 840 }}>
+        <Pop start={54} style={{ position: "absolute", left: 100, top: 840 }}>
           <GlassCard style={{ width: 880, height: 620, position: "relative" }}>
             <div
               style={{
@@ -116,7 +125,7 @@ export const S3Solution: React.FC = () => {
                 justifyContent: "space-between",
               }}
             >
-              <Pop start={74} fromY={30}>
+              <Pop start={66} fromY={30}>
                 <div
                   style={{
                     display: "flex",
@@ -132,9 +141,9 @@ export const S3Solution: React.FC = () => {
                 </div>
               </Pop>
               <div style={{ marginBottom: 70 }}>
-                <FlowArrow start={86} w={240} />
+                <FlowArrow start={78} w={240} />
               </div>
-              <Pop start={104} fromY={30}>
+              <Pop start={98} fromY={30}>
                 <div
                   style={{
                     display: "flex",
@@ -151,7 +160,7 @@ export const S3Solution: React.FC = () => {
               </Pop>
             </div>
             <Pop
-              start={122}
+              start={112}
               fromY={36}
               style={{
                 position: "absolute",
@@ -164,8 +173,10 @@ export const S3Solution: React.FC = () => {
             >
               <div
                 style={{
+                  position: "relative",
+                  overflow: "hidden",
                   borderRadius: 999,
-                  background: C.violet,
+                  background: `linear-gradient(180deg, ${C.soft}, ${C.violet})`,
                   color: C.white,
                   fontSize: 54,
                   fontWeight: 700,
@@ -176,6 +187,22 @@ export const S3Solution: React.FC = () => {
                 }}
               >
                 JSON prêt à importer
+                {/* Shine sweep après l'apparition du badge. */}
+                <div
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    bottom: 0,
+                    width: 220,
+                    left: interpolate(f, [120, 146], [-260, 720], {
+                      easing: Easing.inOut(Easing.quad),
+                      extrapolateLeft: "clamp",
+                      extrapolateRight: "clamp",
+                    }),
+                    background:
+                      "linear-gradient(105deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.45) 50%, rgba(255,255,255,0) 100%)",
+                  }}
+                />
               </div>
             </Pop>
           </GlassCard>

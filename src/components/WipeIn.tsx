@@ -10,24 +10,29 @@ type Props = {
   children: React.ReactNode;
 };
 
-// Transition d'entrée : wipe au masque circulaire depuis le point d'impact
-// de l'orbe, avec un anneau violet qui accompagne le front du masque.
+// Transition d'entrée : wipe circulaire depuis l'impact de l'orbe, avec un
+// flash violet plein qui masque le premier instant de la scène puis se
+// dissipe (la scène n'apparaît jamais vide pendant le wipe).
 export const WipeIn: React.FC<Props> = ({
   cx,
   cy,
   start = 0,
-  dur = 16,
+  dur = 14,
   children,
 }) => {
   const f = useCurrentFrame();
-  const maxR =
-    Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) + 80;
+  const maxR = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) + 80;
   const r = interpolate(f, [start, start + dur], [0, maxR], {
     easing: Easing.out(Easing.cubic),
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const ringO = interpolate(f, [start, start + dur * 0.9], [0.9, 0], {
+  const flashO = interpolate(f, [start + 3, start + dur + 8], [1, 0], {
+    easing: Easing.out(Easing.quad),
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const ringO = interpolate(f, [start, start + dur], [0.9, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -36,10 +41,21 @@ export const WipeIn: React.FC<Props> = ({
   return (
     <AbsoluteFill
       style={{
-        clipPath: done ? undefined : `circle(${r.toFixed(1)}px at ${cx}px ${cy}px)`,
+        clipPath: done
+          ? undefined
+          : `circle(${r.toFixed(1)}px at ${cx}px ${cy}px)`,
       }}
     >
       {children}
+      {flashO > 0.004 ? (
+        <AbsoluteFill
+          style={{
+            background: `radial-gradient(circle at ${cx}px ${cy}px, ${C.soft} 0%, ${C.violet} 55%, #7C3AED 100%)`,
+            opacity: flashO,
+            pointerEvents: "none",
+          }}
+        />
+      ) : null}
       {done ? null : (
         <div
           style={{
@@ -49,7 +65,7 @@ export const WipeIn: React.FC<Props> = ({
             width: r * 2,
             height: r * 2,
             borderRadius: "50%",
-            border: `8px solid ${C.violet}`,
+            border: `10px solid ${C.violet}`,
             opacity: ringO,
             filter: "blur(2px)",
           }}

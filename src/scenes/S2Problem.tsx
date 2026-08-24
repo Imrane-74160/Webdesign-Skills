@@ -1,130 +1,142 @@
 import React from "react";
-import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
+import {
+  AbsoluteFill,
+  Easing,
+  interpolate,
+  spring,
+  useCurrentFrame,
+  useVideoConfig,
+} from "remotion";
 import { AnimatedText } from "../components/AnimatedText";
 import { Background } from "../components/Background";
-import { WipeIn } from "../components/WipeIn";
-import { C, SHADOW } from "../theme";
-import { clamp01, outBlur, pop } from "../utils";
+import { Swoosh } from "../components/Swoosh";
+import { C } from "../theme";
+import { clamp01 } from "../utils";
 
-const stroke = {
-  fill: "none",
-  stroke: C.white,
-  strokeWidth: 3.6,
-  strokeLinecap: "round" as const,
-  strokeLinejoin: "round" as const,
-};
+const PILLS = ["4 h dans Elementor", "Breakpoints à la main", "Rendu jamais fidèle"];
+const ENTERS = [12, 52, 92];
 
-const ClockIcon = () => (
-  <svg width={46} height={46} viewBox="0 0 48 48">
-    <circle cx={24} cy={24} r={18} {...stroke} />
-    <polyline points="24,13 24,25 33,30" {...stroke} />
-  </svg>
-);
-
-const SlidersIcon = () => (
-  <svg width={46} height={46} viewBox="0 0 48 48">
-    <line x1={8} y1={14} x2={40} y2={14} {...stroke} />
-    <line x1={8} y1={24} x2={40} y2={24} {...stroke} />
-    <line x1={8} y1={34} x2={40} y2={34} {...stroke} />
-    <circle cx={18} cy={14} r={4.4} {...stroke} fill={C.violet} />
-    <circle cx={31} cy={24} r={4.4} {...stroke} fill={C.violet} />
-    <circle cx={14} cy={34} r={4.4} {...stroke} fill={C.violet} />
-  </svg>
-);
-
-const EyeOffIcon = () => (
-  <svg width={46} height={46} viewBox="0 0 48 48">
-    <path d="M6 24 C 12 14, 36 14, 42 24 C 36 34, 12 34, 6 24 Z" {...stroke} />
-    <circle cx={24} cy={24} r={5.4} {...stroke} />
-    <line x1={10} y1={38} x2={38} y2={10} {...stroke} />
-  </svg>
-);
-
-const PILLS = [
-  { icon: <ClockIcon />, label: "4 h dans Elementor" },
-  { icon: <SlidersIcon />, label: "Breakpoints à la main" },
-  { icon: <EyeOffIcon />, label: "Rendu jamais fidèle" },
-];
-
-const ENTERS = [10, 50, 90];
-const SLOT_BOTTOM = 1160;
-const SPACING = 270;
-
-// S2 — Le problème (3.5–8 s) : 3 pain points en pills qui claquent et s'empilent.
+// S2 — Le problème (3.5–8 s) : cascade de pills en flip 3D façon référence,
+// entrée en whip-pan depuis le bas avec traînée violette.
 export const S2Problem: React.FC = () => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
 
+  // Whip-in : la scène monte depuis le bas avec étirement + blur,
+  // décalée de quelques frames pour laisser S1 s'échapper d'abord.
+  const win = spring({ frame: f - 5, fps, config: { damping: 15 } });
+  const inY = (1 - win) * 1500;
+  const inBlur = (1 - clamp01(win)) * 14;
+
+  // Anticipation de l'impact de l'orbe : léger zoom + blur en toute fin.
+  const out = interpolate(f, [124, 135], [0, 1], {
+    easing: Easing.in(Easing.quad),
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
   return (
-    <WipeIn cx={450} cy={980} dur={14}>
-      <AbsoluteFill>
-        <Background />
-        <div style={{ position: "absolute", left: 0, right: 0, top: 340 }}>
-          <AnimatedText
-            text="Le vrai coût d'une intégration :"
-            start={4}
-            style={{ fontSize: 56, fontWeight: 700, color: C.violet }}
-          />
-        </div>
-        {PILLS.map((pill, i) => {
-          const enter = pop(f, ENTERS[i], fps, 12);
-          const pushed = PILLS.reduce(
-            (acc, _, j) => (j > i ? acc + clamp01(pop(f, ENTERS[j], fps, 14)) : acc),
+    <AbsoluteFill
+      style={{
+        transform: `translateY(${(inY - 0).toFixed(1)}px) scaleY(${(
+          1 +
+          (1 - win) * 0.15
+        ).toFixed(3)}) scale(${(1 + out * 0.08).toFixed(3)})`,
+        filter:
+          inBlur > 0.2 || out > 0
+            ? `blur(${(inBlur + out * 6).toFixed(1)}px)`
+            : undefined,
+      }}
+    >
+      <Background />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 350 }}>
+        <AnimatedText
+          text="Le vrai coût d'une intégration :"
+          start={6}
+          style={{ fontSize: 58, fontWeight: 700, color: C.deep }}
+          accent={(w) =>
+            w === "coût" ? { color: C.violet } : undefined
+          }
+        />
+      </div>
+
+      {/* Pile de pills en perspective : chaque nouvelle pill flippe depuis
+          le haut, les précédentes basculent en arrière. */}
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          top: 0,
+          bottom: 0,
+          perspective: 1300,
+        }}
+      >
+        {PILLS.map((label, i) => {
+          const enter = spring({
+            frame: f - ENTERS[i],
+            fps,
+            config: { damping: 12 },
+          });
+          if (f < ENTERS[i] - 2) {
+            return null;
+          }
+          // Combien de pills sont arrivées après celle-ci.
+          const later = PILLS.reduce(
+            (acc, _, j) =>
+              j > i
+                ? acc +
+                  clamp01(
+                    spring({ frame: f - ENTERS[j], fps, config: { damping: 13 } }),
+                  )
+                : acc,
             0,
           );
-          const y = SLOT_BOTTOM - pushed * SPACING + (1 - enter) * 260;
-          const scale = 1 - 0.045 * pushed;
+          const y = 900 - later * 148;
+          const rot = -80 * (1 - enter) - later * 16;
+          const bright = 1 - later * 0.16;
+          const scale = 1 - later * 0.06;
           return (
             <div
-              key={pill.label}
+              key={label}
               style={{
                 position: "absolute",
                 left: 110,
                 top: y,
                 width: 860,
-                height: 168,
-                borderRadius: 999,
-                background: C.lav1,
-                border: `2px solid ${C.lav2}`,
-                boxShadow: SHADOW.pill,
+                height: 170,
+                borderRadius: 34,
+                background: `linear-gradient(180deg, ${C.soft}, ${C.violet})`,
+                boxShadow: `0 30px 70px rgba(109, 40, 217, ${0.28 * bright})`,
                 display: "flex",
                 alignItems: "center",
-                gap: 36,
-                paddingLeft: 36,
-                opacity: clamp01(enter * 1.5),
-                transform: `scale(${scale.toFixed(3)})`,
-                filter: outBlur(enter),
+                justifyContent: "center",
+                fontSize: 62,
+                fontWeight: 800,
+                letterSpacing: "-0.01em",
+                color: C.white,
+                opacity: clamp01(enter * 2.5),
+                transform: `scale(${scale.toFixed(3)}) rotateX(${rot.toFixed(
+                  1,
+                )}deg)`,
+                transformOrigin: "50% -45%",
+                filter: `brightness(${bright.toFixed(3)}) blur(${(
+                  (1 - clamp01(enter)) * 4
+                ).toFixed(1)}px)`,
               }}
             >
-              <div
-                style={{
-                  width: 96,
-                  height: 96,
-                  borderRadius: "50%",
-                  background: C.violet,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  boxShadow: "0 14px 30px rgba(139, 92, 246, 0.35)",
-                  flexShrink: 0,
-                }}
-              >
-                {pill.icon}
-              </div>
-              <div
-                style={{
-                  fontSize: 58,
-                  fontWeight: 700,
-                  color: C.deep,
-                  letterSpacing: "-0.01em",
-                }}
-              >
-                {pill.label}
-              </div>
+              {label}
             </div>
           );
         })}
-      </AbsoluteFill>
-    </WipeIn>
+      </div>
+
+      <Swoosh
+        start={0}
+        dur={20}
+        d="M 900 1990 C 760 1440, 300 1240, 170 760"
+        strokeWidth={16}
+      />
+    </AbsoluteFill>
   );
 };
