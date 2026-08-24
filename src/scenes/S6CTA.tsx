@@ -31,6 +31,11 @@ export const S6CTA: React.FC = () => {
 
   const haloScale = 1 + 0.06 * Math.sin(f / 9);
 
+  // Micro-mouvement continu jusqu'à la dernière frame (jamais statique).
+  const float1 = Math.sin(f / 16) * 4;
+  const float2 = Math.sin(f / 16 + 1.4) * 4;
+  const float3 = Math.sin(f / 16 + 2.8) * 3;
+
   return (
     <AbsoluteFill
       style={{
@@ -93,6 +98,7 @@ export const S6CTA: React.FC = () => {
             display: "flex",
             alignItems: "center",
             gap: 30,
+            transform: `translateY(${float1.toFixed(2)}px)`,
             background: C.white,
             borderRadius: 52,
             padding: "38px 58px",
@@ -114,7 +120,15 @@ export const S6CTA: React.FC = () => {
         </div>
       </Pop>
 
-      <div style={{ position: "absolute", left: 40, right: 40, top: 1010 }}>
+      <div
+        style={{
+          position: "absolute",
+          left: 40,
+          right: 40,
+          top: 1010,
+          transform: `translateY(${float3.toFixed(2)}px)`,
+        }}
+      >
         <AnimatedText
           text="Disponible maintenant"
           start={24}
@@ -146,7 +160,7 @@ export const S6CTA: React.FC = () => {
             letterSpacing: "-0.01em",
             padding: "34px 72px",
             boxShadow: "0 30px 80px rgba(46, 16, 101, 0.4)",
-            transform: `scale(${pillBounce.toFixed(3)})`,
+            transform: `translateY(${float2.toFixed(2)}px) scale(${pillBounce.toFixed(3)})`,
             whiteSpace: "pre",
           }}
         >

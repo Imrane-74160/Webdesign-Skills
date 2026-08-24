@@ -94,7 +94,8 @@ export const S2Problem: React.FC = () => {
           );
           const y = 900 - later * 148;
           const rot = -80 * (1 - enter) - later * 16;
-          const bright = 1 - later * 0.16;
+          // Les pills reculées restent lisibles (≥ 85 % de luminosité).
+          const bright = 1 - later * 0.075;
           const scale = 1 - later * 0.06;
           return (
             <div

@@ -72,7 +72,7 @@ export const S3Solution: React.FC = () => {
   };
 
   return (
-    <WipeIn cx={540} cy={960} dur={16}>
+    <WipeIn cx={540} cy={1160} dur={14}>
       <AbsoluteFill
         style={{
           transform: `scale(${(1 + 1.5 * zp).toFixed(3)})`,
@@ -83,10 +83,11 @@ export const S3Solution: React.FC = () => {
       >
         <Background />
         <div style={{ position: "absolute", left: 40, right: 40, top: 320 }}>
+          {/* Le titre ne démarre qu'une fois le wipe et son flash terminés. */}
           <AnimatedText
             text="ELEMENTOR"
             mode="letter"
-            start={4}
+            start={24}
             stagger={1}
             tilt
             style={titleStyle}
@@ -94,16 +95,16 @@ export const S3Solution: React.FC = () => {
           <AnimatedText
             text="INTÉGRATION"
             mode="letter"
-            start={13}
+            start={33}
             stagger={1}
             tilt
             style={titleStyle}
           />
           <AnimatedText
             text="Pixel-perfect & responsive — par IA"
-            start={38}
+            start={56}
             style={{
-              fontSize: 54,
+              fontSize: 56,
               fontWeight: 600,
               color: C.deep,
               marginTop: 40,
@@ -112,7 +113,7 @@ export const S3Solution: React.FC = () => {
             accent={(w) => (w === "IA" ? { color: C.violet } : undefined)}
           />
         </div>
-        <Pop start={54} style={{ position: "absolute", left: 100, top: 840 }}>
+        <Pop start={72} style={{ position: "absolute", left: 100, top: 840 }}>
           <GlassCard style={{ width: 880, height: 620, position: "relative" }}>
             <div
               style={{
@@ -125,7 +126,7 @@ export const S3Solution: React.FC = () => {
                 justifyContent: "space-between",
               }}
             >
-              <Pop start={66} fromY={30}>
+              <Pop start={84} fromY={30}>
                 <div
                   style={{
                     display: "flex",
@@ -141,9 +142,9 @@ export const S3Solution: React.FC = () => {
                 </div>
               </Pop>
               <div style={{ marginBottom: 70 }}>
-                <FlowArrow start={78} w={240} />
+                <FlowArrow start={96} w={240} />
               </div>
-              <Pop start={98} fromY={30}>
+              <Pop start={116} fromY={30}>
                 <div
                   style={{
                     display: "flex",
@@ -160,7 +161,7 @@ export const S3Solution: React.FC = () => {
               </Pop>
             </div>
             <Pop
-              start={112}
+              start={130}
               fromY={36}
               style={{
                 position: "absolute",
@@ -194,7 +195,7 @@ export const S3Solution: React.FC = () => {
                     top: 0,
                     bottom: 0,
                     width: 220,
-                    left: interpolate(f, [120, 146], [-260, 720], {
+                    left: interpolate(f, [138, 164], [-260, 720], {
                       easing: Easing.inOut(Easing.quad),
                       extrapolateLeft: "clamp",
                       extrapolateRight: "clamp",

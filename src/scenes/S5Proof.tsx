@@ -9,7 +9,6 @@ import {
 import { AnimatedText } from "../components/AnimatedText";
 import { Background } from "../components/Background";
 import { MiniCube } from "../components/MiniCube";
-import { Swoosh } from "../components/Swoosh";
 import { C, SHADOW } from "../theme";
 import { clamp01, outBlur, pop } from "../utils";
 
@@ -172,11 +171,11 @@ export const S5Proof: React.FC = () => {
             </div>
             {tile.cube ? (
               <MiniCube
-                size={86}
+                size={78}
                 style={{
                   position: "absolute",
-                  right: -18,
-                  bottom: -14,
+                  right: 22,
+                  bottom: 18,
                   transform: `rotate(${(8 * (1 - p)).toFixed(1)}deg)`,
                 }}
               />
@@ -185,12 +184,6 @@ export const S5Proof: React.FC = () => {
         );
       })}
 
-      <Swoosh
-        start={0}
-        dur={20}
-        d="M 1160 500 C 700 620, 420 980, 90 900"
-        strokeWidth={16}
-      />
     </AbsoluteFill>
   );
 };

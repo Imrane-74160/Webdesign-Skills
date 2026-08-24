@@ -3,7 +3,6 @@ import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
 import { AnimatedText } from "../components/AnimatedText";
 import { Background } from "../components/Background";
 import { DeviceFrame } from "../components/DeviceFrame";
-import { Pop } from "../components/Pop";
 import { SiteMockup } from "../components/SiteMockup";
 import { C } from "../theme";
 
@@ -48,8 +47,8 @@ const Pedestal: React.FC<{ glow: number }> = ({ glow }) => (
 export const S1Hook: React.FC = () => {
   const f = useCurrentFrame();
 
-  // Screen-shake quand "sauf" claque (~frame 58).
-  const amp = interpolate(f, [58, 62, 76], [0, 1, 0], {
+  // Screen-shake quand "sauf" claque (~frame 40).
+  const amp = interpolate(f, [40, 44, 58], [0, 1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -83,12 +82,8 @@ export const S1Hook: React.FC = () => {
     >
       <Background />
       <Pedestal glow={glow} />
-      <Pop
-        start={4}
-        fromY={90}
-        fromScale={0.9}
-        style={{ position: "absolute", left: 540 - 214, top: 150 }}
-      >
+      {/* Le site cassé est visible dès la frame 0 — aucun écran muet. */}
+      <div style={{ position: "absolute", left: 540 - 214, top: 150 }}>
         <div style={{ perspective: 1500 }}>
           <div
             style={{
@@ -102,11 +97,11 @@ export const S1Hook: React.FC = () => {
             </DeviceFrame>
           </div>
         </div>
-      </Pop>
+      </div>
       <div style={{ position: "absolute", left: 60, right: 60, top: 1180 }}>
         <AnimatedText
           text="Ton site est parfait…"
-          start={26}
+          start={8}
           style={{
             fontSize: 92,
             fontWeight: 800,
@@ -117,7 +112,7 @@ export const S1Hook: React.FC = () => {
         />
         <AnimatedText
           text="sauf sur mobile."
-          start={54}
+          start={34}
           tilt
           style={{
             fontSize: 112,
@@ -129,7 +124,19 @@ export const S1Hook: React.FC = () => {
           }}
           accent={(w) =>
             w === "mobile."
-              ? { color: C.violet, boxShadow: `inset 0 -14px 0 0 ${C.lav1}` }
+              ? {
+                  color: C.violet,
+                  // Surligneur violet 30 % qui se dessine de gauche à droite.
+                  backgroundImage:
+                    "linear-gradient(rgba(139, 92, 246, 0.3), rgba(139, 92, 246, 0.3))",
+                  backgroundRepeat: "no-repeat",
+                  backgroundPosition: "0% 82%",
+                  backgroundSize: `${interpolate(f, [46, 60], [0, 100], {
+                    easing: Easing.out(Easing.cubic),
+                    extrapolateLeft: "clamp",
+                    extrapolateRight: "clamp",
+                  }).toFixed(1)}% 42%`,
+                }
               : undefined
           }
         />

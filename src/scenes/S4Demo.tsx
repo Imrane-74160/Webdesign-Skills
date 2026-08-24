@@ -171,8 +171,33 @@ export const S4Demo: React.FC = () => {
           </div>
         </Pop>
 
-        <CheckBadge start={TABLET_MORPH + 32} style={{ left: 770, top: 722 }} />
-        <CheckBadge start={PHONE_MORPH + 32} style={{ left: 962, top: 742 }} />
+        {/* Les coches n'apparaissent qu'une fois le morphing terminé. */}
+        <CheckBadge start={TABLET_MORPH + 48} style={{ left: 770, top: 722 }} />
+        <CheckBadge start={PHONE_MORPH + 48} style={{ left: 962, top: 742 }} />
+
+        {/* Labels discrets, visibles pendant toute la scène. */}
+        {[
+          { label: "Desktop", cx: 292, enter: 10 },
+          { label: "Tablette", cx: 681, enter: 18 },
+          { label: "Mobile", cx: 929, enter: 26 },
+        ].map((d) => (
+          <div
+            key={d.label}
+            style={{
+              position: "absolute",
+              left: d.cx - 120,
+              top: 1175,
+              width: 240,
+              textAlign: "center",
+              fontSize: 32,
+              fontWeight: 600,
+              color: "#6B7280",
+              opacity: clamp01(pop(f, d.enter + 6, fps, 14)),
+            }}
+          >
+            {d.label}
+          </div>
+        ))}
       </div>
 
       <div style={{ position: "absolute", left: 60, right: 60, top: 1400 }}>
