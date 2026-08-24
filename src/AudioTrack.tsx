@@ -55,7 +55,7 @@ export const AudioTrack: React.FC = () => {
         <Sequence key={v.src} from={v.from}>
           <Audio
             src={staticFile(`audio/${v.src}`)}
-            volume={(f) => 0.9 * tail(f + v.from)}
+            volume={(f) => 0.72 * tail(f + v.from)}
           />
         </Sequence>
       ))}
