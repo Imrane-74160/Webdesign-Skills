@@ -3,6 +3,7 @@ import { AbsoluteFill, Sequence } from "remotion";
 import { AudioTrack } from "./AudioTrack";
 import { Grain } from "./components/Grain";
 import { Orb } from "./components/Orb";
+import { Presenter } from "./components/Presenter";
 import { S1Hook } from "./scenes/S1Hook";
 import { S2Problem } from "./scenes/S2Problem";
 import { S3Solution } from "./scenes/S3Solution";
@@ -43,6 +44,9 @@ export const TikTokVideo: React.FC = () => {
       </Sequence>
       <AbsoluteFill style={{ zIndex: 300, pointerEvents: "none" }}>
         <Orb />
+      </AbsoluteFill>
+      <AbsoluteFill style={{ zIndex: 350, pointerEvents: "none" }}>
+        <Presenter />
       </AbsoluteFill>
       <Grain />
     </AbsoluteFill>
