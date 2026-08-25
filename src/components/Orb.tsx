@@ -6,7 +6,7 @@ import { C } from "../theme";
 // Keyframes absolues [frame, x, y, scale, opacity] — trajectoire globale.
 const KF: Array<[number, number, number, number, number]> = [
   [78, -80, 560, 0.7, 0],
-  [92, 170, 600, 1, 1],
+  [92, 170, 600, 1, 0], // masquée sur le footage S1 (il a sa mascotte)
   [106, 240, 1050, 1, 1],
   [116, 62, 1240, 1, 1], // tap pill 1 (marge gauche, jamais sur le texte)
   [134, 74, 1010, 1, 1],
@@ -16,23 +16,25 @@ const KF: Array<[number, number, number, number, number]> = [
   [212, 120, 1310, 1.05, 1],
   [227, 420, 1250, 1.3, 1],
   [238, 540, 1160, 0.55, 1], // impact sous la pile → wipe S3
-  [246, 480, 1220, 0.9, 1],
-  [268, 120, 1120, 0.9, 1], // marge gauche pendant l'entrée du titre
-  [310, 150, 1240, 0.9, 1], // coin bas-gauche (vide) de la card
-  [334, 352, 1062, 0.9, 1],
-  [364, 700, 1032, 0.9, 1], // suit la flèche Figma → Elementor
-  [382, 880, 1035, 0.9, 1],
-  [406, 880, 1048, 0.9, 1],
-  [420, 1010, 860, 0.9, 1],
-  [446, 760, 470, 0.85, 1],
-  [468, 676, 600, 1, 1],
-  [486, 676, 880, 1.15, 1], // survole la tablette → réparation
-  [500, 676, 690, 1, 1],
-  [522, 929, 640, 1, 1],
-  [542, 929, 900, 1.15, 1], // survole le mobile → réparation
-  [558, 929, 700, 1, 1],
-  [578, 540, 470, 0.9, 1],
-  [604, 300, 430, 0.9, 1],
+  // S3–S4 : l'orbe du footage Veo prend le relais — la nôtre reste masquée
+  // (elle "devient" le flash à l'impact 238 et renaît pour S5).
+  [246, 480, 1220, 0.9, 0],
+  [268, 120, 1120, 0.9, 0],
+  [310, 150, 1240, 0.9, 0],
+  [334, 352, 1062, 0.9, 0],
+  [364, 700, 1032, 0.9, 0],
+  [382, 880, 1035, 0.9, 0],
+  [406, 880, 1048, 0.9, 0],
+  [420, 1010, 860, 0.9, 0],
+  [446, 760, 470, 0.85, 0],
+  [468, 676, 600, 1, 0],
+  [486, 676, 880, 1.15, 0],
+  [500, 676, 690, 1, 0],
+  [522, 929, 640, 1, 0],
+  [542, 929, 900, 1.15, 0],
+  [558, 929, 700, 1, 0],
+  [578, 540, 470, 0.9, 0],
+  [604, 300, 430, 0.9, 0],
   [630, 190, 540, 0.95, 1],
   [638, 70, 640, 1, 1], // tuile 1 — marge gauche
   [654, 760, 408, 1, 1], // tuile 2 — bande haute libre

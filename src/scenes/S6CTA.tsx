@@ -6,13 +6,15 @@ import {
   useVideoConfig,
 } from "remotion";
 import { AnimatedText } from "../components/AnimatedText";
+import { Footage } from "../components/Footage";
 import { ElementorMark } from "../components/Marks";
 import { Pop } from "../components/Pop";
 import { C } from "../theme";
 import { clamp01, pop } from "../utils";
 
-// S6 — CTA (26–30 s) : flood violet façon référence, pills blanches
-// inversées, l'orbe vient se poser dans le point du "i" de "bio".
+// S6 — CTA (26–30 s) : finale sombre du footage héro (pills blanches
+// flottantes + orbe), nos pills nettes par-dessus, l'orbe se pose dans
+// le point du "i" de "bio".
 export const S6CTA: React.FC = () => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -37,12 +39,16 @@ export const S6CTA: React.FC = () => {
   const float3 = Math.sin(f / 16 + 2.8) * 3;
 
   return (
-    <AbsoluteFill
-      style={{
-        transform: `scale(${scaleIn.toFixed(3)})`,
-        background: `linear-gradient(180deg, ${C.soft} 0%, ${C.violet} 52%, #6D28D9 100%)`,
-      }}
-    >
+    <AbsoluteFill style={{ transform: `scale(${scaleIn.toFixed(3)})` }}>
+      {/* Finale sombre du clip (7.55 → 10 s) : violet profond + particules. */}
+      <Footage fromSeconds={7.55} rate={0.6} zoom={1.08} veil={false} />
+      {/* Assombrit légèrement derrière nos textes pour le contraste. */}
+      <AbsoluteFill
+        style={{
+          background:
+            "radial-gradient(90% 70% at 50% 52%, rgba(46, 16, 101, 0.25), rgba(46, 16, 101, 0) 70%)",
+        }}
+      />
       {/* Lueur blanche douce derrière le bloc central. */}
       <div
         style={{
@@ -53,31 +59,10 @@ export const S6CTA: React.FC = () => {
           height: 840,
           borderRadius: "50%",
           background:
-            "radial-gradient(circle, rgba(255,255,255,0.22), rgba(255,255,255,0) 66%)",
+            "radial-gradient(circle, rgba(255,255,255,0.18), rgba(255,255,255,0) 66%)",
           transform: `scale(${haloScale.toFixed(3)})`,
         }}
       />
-      {/* Poussières lumineuses dérivant lentement. */}
-      {[0, 1, 2, 3, 4, 5, 6].map((i) => {
-        const px = 140 + ((i * 167) % 800);
-        const py = 300 + ((i * 293) % 1100) + Math.sin(f / 30 + i * 1.7) * 24;
-        const s = 5 + (i % 3) * 3;
-        return (
-          <div
-            key={i}
-            style={{
-              position: "absolute",
-              left: px,
-              top: py,
-              width: s,
-              height: s,
-              borderRadius: "50%",
-              background: C.white,
-              opacity: 0.22 + 0.12 * Math.sin(f / 17 + i * 2.4),
-            }}
-          />
-        );
-      })}
 
       {/* Pill blanche principale : marque + nom du skill. */}
       <Pop
@@ -102,7 +87,7 @@ export const S6CTA: React.FC = () => {
             background: C.white,
             borderRadius: 52,
             padding: "38px 58px",
-            boxShadow: "0 40px 100px rgba(46, 16, 101, 0.35)",
+            boxShadow: "0 40px 100px rgba(20, 6, 50, 0.5)",
           }}
         >
           <ElementorMark size={92} />
@@ -123,18 +108,31 @@ export const S6CTA: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          left: 40,
-          right: 40,
-          top: 1010,
+          left: 0,
+          right: 0,
+          top: 1000,
+          display: "flex",
+          justifyContent: "center",
           transform: `translateY(${float3.toFixed(2)}px)`,
         }}
       >
-        <AnimatedText
-          text="Disponible maintenant"
-          start={24}
-          tilt
-          style={{ fontSize: 60, fontWeight: 700, color: C.white }}
-        />
+        {/* Pill sombre translucide : contraste garanti sur le footage. */}
+        <div
+          style={{
+            background: "rgba(46, 16, 101, 0.55)",
+            backdropFilter: "blur(10px)",
+            WebkitBackdropFilter: "blur(10px)",
+            borderRadius: 999,
+            padding: "20px 48px",
+          }}
+        >
+          <AnimatedText
+            text="Disponible maintenant"
+            start={24}
+            tilt
+            style={{ fontSize: 58, fontWeight: 700, color: C.white }}
+          />
+        </div>
       </div>
 
       {/* CTA inversé : pill blanche, texte violet, l'orbe = point du i. */}
@@ -159,7 +157,7 @@ export const S6CTA: React.FC = () => {
             fontWeight: 800,
             letterSpacing: "-0.01em",
             padding: "34px 72px",
-            boxShadow: "0 30px 80px rgba(46, 16, 101, 0.4)",
+            boxShadow: "0 30px 80px rgba(20, 6, 50, 0.55)",
             transform: `translateY(${float2.toFixed(2)}px) scale(${pillBounce.toFixed(3)})`,
             whiteSpace: "pre",
           }}

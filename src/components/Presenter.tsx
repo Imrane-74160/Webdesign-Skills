@@ -10,10 +10,10 @@ import { VO_LEVELS } from "../voLevels";
 // La bulle se déplace de scène en scène pour rester dans l'espace négatif.
 
 const ANCHORS: Array<{ from: number; x: number; y: number }> = [
-  { from: 0, x: 898, y: 302 }, // S1 — à droite du téléphone
+  { from: 0, x: 168, y: 262 }, // S1 — haut gauche, hors du phone du footage
   { from: 105, x: 898, y: 1478 }, // S2 — bas droite sous la pile
-  { from: 240, x: 168, y: 1548 }, // S3 — bas gauche sous la card
-  { from: 420, x: 162, y: 1298 }, // S4 — entre labels et overlay texte
+  { from: 240, x: 168, y: 1548 }, // S3 — bas gauche
+  { from: 420, x: 912, y: 252 }, // S4 — haut droite, à côté du kicker
   { from: 630, x: 162, y: 1478 }, // S5 — bas gauche sous la grille
   { from: 780, x: 162, y: 1478 }, // S6 — inchangé pendant le flood
 ];

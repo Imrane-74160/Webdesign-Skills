@@ -1,49 +1,11 @@
 import React from "react";
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
 import { AnimatedText } from "../components/AnimatedText";
-import { Background } from "../components/Background";
-import { DeviceFrame } from "../components/DeviceFrame";
-import { SiteMockup } from "../components/SiteMockup";
+import { Footage } from "../components/Footage";
 import { C } from "../theme";
 
-// Piédestal lumineux façon référence : anneaux arrondis empilés + glow.
-const Pedestal: React.FC<{ glow: number }> = ({ glow }) => (
-  <div style={{ position: "absolute", left: 540 - 330, top: 962 }}>
-    {[0, 1, 2].map((i) => (
-      <div
-        key={i}
-        style={{
-          position: "absolute",
-          left: 330 - (200 + i * 65),
-          top: i * 26,
-          width: (200 + i * 65) * 2,
-          height: 150 + i * 30,
-          borderRadius: 64 + i * 22,
-          border: `2px solid rgba(139, 92, 246, ${0.28 - i * 0.08})`,
-          background: `rgba(237, 233, 254, ${0.5 - i * 0.14})`,
-          transform: "rotateX(68deg)",
-          transformStyle: "preserve-3d",
-        }}
-      />
-    ))}
-    <div
-      style={{
-        position: "absolute",
-        left: 330 - 260,
-        top: -10,
-        width: 520,
-        height: 190,
-        borderRadius: "50%",
-        background: `radial-gradient(ellipse, rgba(139, 92, 246, ${
-          0.34 * glow
-        }), rgba(139, 92, 246, 0) 70%)`,
-        filter: "blur(18px)",
-      }}
-    />
-  </div>
-);
-
-// S1 — Hook (0–3.5 s) : phone cassé flottant en 3D sur piédestal + punchline.
+// S1 — Hook (0–3.5 s) : footage héro 3D (phone sur piédestal + mascotte),
+// punchline nette par-dessus, screen-shake sur « sauf ».
 export const S1Hook: React.FC = () => {
   const f = useCurrentFrame();
 
@@ -56,13 +18,7 @@ export const S1Hook: React.FC = () => {
   const sy = Math.cos(f * 9.7) * 7 * amp;
 
   // Lente avancée caméra sur toute la scène.
-  const cam = interpolate(f, [0, 105], [1.0, 1.035]);
-
-  // Flottement 3D du téléphone.
-  const rotY = Math.sin(f / 26) * 7;
-  const rotX = 3 + Math.cos(f / 33) * 3;
-  const bob = Math.sin(f / 21) * 9;
-  const glow = 0.8 + 0.2 * Math.sin(f / 14);
+  const cam = interpolate(f, [0, 105], [1.0, 1.04]);
 
   // Whip-pan de sortie vers le haut (103 → 115), avant l'arrivée de S2.
   const wp = interpolate(f, [103, 115], [0, 1], {
@@ -80,25 +36,9 @@ export const S1Hook: React.FC = () => {
         filter: wp > 0 ? `blur(${(wp * 16).toFixed(1)}px)` : undefined,
       }}
     >
-      <Background />
-      <Pedestal glow={glow} />
       {/* Le site cassé est visible dès la frame 0 — aucun écran muet. */}
-      <div style={{ position: "absolute", left: 540 - 214, top: 150 }}>
-        <div style={{ perspective: 1500 }}>
-          <div
-            style={{
-              transform: `translateY(${bob.toFixed(1)}px) rotateY(${rotY.toFixed(
-                2,
-              )}deg) rotateX(${rotX.toFixed(2)}deg)`,
-            }}
-          >
-            <DeviceFrame kind="phone" screenW={400} screenH={830}>
-              <SiteMockup w={400} h={830} mode="broken" />
-            </DeviceFrame>
-          </div>
-        </div>
-      </div>
-      <div style={{ position: "absolute", left: 60, right: 60, top: 1180 }}>
+      <Footage fromSeconds={0} rate={0.5} zoom={1.1} shiftY={-50} />
+      <div style={{ position: "absolute", left: 60, right: 60, top: 1330 }}>
         <AnimatedText
           text="Ton site est parfait…"
           start={8}
